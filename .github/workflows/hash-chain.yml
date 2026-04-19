@@ -17,6 +17,7 @@ jobs:
           VALUE="${{ secrets.MY_SECRET }}github-verified"
           HASH=$(echo -n "$VALUE" | sha256sum | awk '{print $1}' | cut -c1-10)
           echo "verify_hash=$HASH" >> $GITHUB_ENV
+          echo "HASH=$HASH"
           echo "$HASH" > verify.txt
 
       - name: Upload artifact
