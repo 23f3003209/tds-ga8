@@ -1,27 +1,27 @@
-name: Hash Chain
+name: Secret Hash Chain
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
+      - name: marker-7cfd05fc  # Required marker in step name
+        run: echo "marker=7cfd05fc"
 
-      - name: Compute hash 7cfd05fc
+      - name: Compute hash chain
+        env:
+          MY_SECRET: ${{ secrets.MY_SECRET }}
         run: |
-          VALUE="${{ secrets.MY_SECRET }}github-verified"
-          HASH=$(echo -n "$VALUE" | sha256sum | awk '{print $1}' | cut -c1-10)
-          echo "verify_hash=$HASH" >> $GITHUB_ENV
-          echo "HASH=$HASH"
-          echo "$HASH" > verify.txt
+          VERIFY_HASH=$(echo -n "${MY_SECRET}github-verified" | sha256sum | cut -c1-10)
+          echo "Verify hash: ${VERIFY_HASH}"
+          echo "${VERIFY_HASH}" > verify_hash.txt
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: verify-hash-7cfd05fc
-          path: verify.txt
+          name: verify-hash-7cfd05fc  # Exact name required
+          path: verify_hash.txt
