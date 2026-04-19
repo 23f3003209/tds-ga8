@@ -1,0 +1,26 @@
+name: Hash Chain
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Compute hash 7cfd05fc
+        run: |
+          VALUE="${{ secrets.MY_SECRET }}github-verified"
+          HASH=$(echo -n "$VALUE" | sha256sum | awk '{print $1}' | cut -c1-10)
+          echo "verify_hash=$HASH" >> $GITHUB_ENV
+          echo "$HASH" > verify.txt
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-hash-7cfd05fc
+          path: verify.txt
